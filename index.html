@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>urlsh.to — shell URL shortener</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="terminal">
+    <div class="header">
+      <span>user@linux:~$ ./urlsh.sh --interactive</span>
+    </div>
+
+    <div class="input-row">
+      <span class="prompt">$ urlsh --to</span>
+      <div class="url-group">
+        <button type="button" id="protoBtn" class="proto-toggle" title="Click to toggle https:// and http://" onclick="toggleProtocol()">https://</button>
+        <input type="text" id="longUrl" placeholder="example.com.uk/page" oninput="syncProtocolFromInput()" />
+      </div>
+      <input type="text" id="customSlug" placeholder="override slug (optional)" />
+      <button class="exec-btn" onclick="shortenUrl()">Execute</button>
+    </div>
+
+    <div class="output" id="statusOutput">
+      <span class="muted">Ready. Press Enter to execute, or click [https://] for legacy [http://].</span>
+    </div>
+
+    <div class="header">
+      <span>Saved Routes (localStorage)</span>
+      <div>
+        <button class="util-btn" onclick="exportLinks()">export.json</button>
+        <button class="util-btn" onclick="document.getElementById('importFile').click()">import.json</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importLinks(event)" />
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Short Alias</th>
+          <th>Destination</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="linksTable"></tbody>
+    </table>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
