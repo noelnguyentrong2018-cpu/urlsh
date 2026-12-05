@@ -47,6 +47,13 @@
     </table>
   </div>
 
+  <script>
+    const redirectPath = sessionStorage.getItem("spa_redirect");
+    if (redirectPath) {
+      sessionStorage.removeItem("spa_redirect");
+      history.replaceState(null, "", redirectPath);
+    }
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
