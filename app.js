@@ -1,4 +1,5 @@
 const STORAGE_KEY = "urlsh_links";
+const BASE_PATH = window.location.pathname.startsWith("/urlsh") ? "/urlsh" : "";
 let currentProtocol = "https://";
 
 const SECOND_LEVEL_EXTS = new Set([
@@ -37,9 +38,9 @@ function saveLinks(links) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
 }
 
-function getBaseOrigin() {
+function getBaseUrl() {
   if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-    return window.location.origin;
+    return `${window.location.origin}${BASE_PATH}`;
   }
   return "https://urlsh.to";
 }
@@ -78,7 +79,12 @@ function fallbackCopy(text, callback) {
 function handleRedirect() {
   if (window.location.protocol === "file:") return;
 
-  const pathSlug = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, ""));
+  let rawPath = window.location.pathname;
+  if (BASE_PATH && rawPath.startsWith(BASE_PATH)) {
+    rawPath = rawPath.slice(BASE_PATH.length);
+  }
+
+  const pathSlug = decodeURIComponent(rawPath.replace(/^\/+|\/+$/g, ""));
   if (!pathSlug || pathSlug === "index.html" || pathSlug === "404.html") return;
 
   const links = getLinks();
@@ -158,10 +164,11 @@ function shortenUrl() {
   links[slug] = parsedUrl.href;
   saveLinks(links);
 
-  const fullShortUrl = `${getBaseOrigin()}/${slug}`;
+  const shortHref = `${BASE_PATH}/${slug}`;
+  const fullShortUrl = `${getBaseUrl()}/${slug}`;
 
   out.innerHTML = `
-    <span>[OK] Created <a href="/${slug}" target="_blank"><strong>${fullShortUrl}</strong></a> &rarr; ${parsedUrl.href}</span>
+    <span>[OK] Created <a href="${shortHref}" target="_blank"><strong>${fullShortUrl}</strong></a> &rarr; ${parsedUrl.href}</span>
     <button class="copy-btn" onclick="copyText('${fullShortUrl}', this)">cp</button>
   `;
 
@@ -211,7 +218,7 @@ function importLinks(event) {
 function renderTable() {
   const links = getLinks();
   const tbody = document.getElementById("linksTable");
-  const origin = getBaseOrigin();
+  const baseUrl = getBaseUrl();
   const entries = Object.entries(links);
 
   if (entries.length === 0) {
@@ -221,10 +228,11 @@ function renderTable() {
 
   tbody.innerHTML = entries
     .map(([slug, url]) => {
-      const fullShortUrl = `${origin}/${slug}`;
+      const shortHref = `${BASE_PATH}/${slug}`;
+      const fullShortUrl = `${baseUrl}/${slug}`;
       return `
         <tr>
-          <td><a href="/${slug}" target="_blank" style="color:#33ff33;">${fullShortUrl}</a></td>
+          <td><a href="${shortHref}" target="_blank" style="color:#33ff33;">${fullShortUrl}</a></td>
           <td>${url}</td>
           <td class="actions-cell">
             <button class="copy-btn" onclick="copyText('${fullShortUrl}', this)">cp</button>
